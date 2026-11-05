@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TechShop - Головна</title>
     <link rel="stylesheet" href="style.css">
+
+    <script>
+        const savedTheme = localStorage.getItem('techshop_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches))
+        {
+            document.body.classList.add('dark-theme');
+        }
+    </script>
 </head>
 <body>
 
@@ -27,6 +35,11 @@
 
         <div class="header-actions" style="display: flex; gap: 20px; align-items: center;">
             
+            <button id="themeToggleBtn" class="btn btn-theme" aria-label="Перемкнути тему">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Темна тема</span>
+            </button>
+
             <div class="favorites-zone" id="favoritesZone">
                 <p>Перетягніть сюди товари в Улюблене</p>
             </div>
