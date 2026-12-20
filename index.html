@@ -63,10 +63,33 @@
 
         <section class="products-content">
 
-            <div class="search-bar" style="margin: 20px 0; display: flex; gap: 12px; align-items: center;">
-                <input type="text" id="searchInput" placeholder="Пошук товару..." style="padding: 10px; width: 320px; border: 1px solid #ccc; border-radius: 6px;">
-                <span id="searchResultCount" style="color: #666; font-size: 14px;"></span>
-            </div>
+            <section class="catalog-toolbar" aria-label="Фільтри каталогу">
+                <input
+                    type="search"
+                    id="searchInput"
+                    class="toolbar-control"
+                    placeholder="Пошук за назвою товару..."
+                    maxlength="50"
+                    autocomplete="off"
+                >
+
+                <select id="categorySelect" class="toolbar-control" aria-label="Категорія">
+                    <option value="all">Усі категорії</option>
+                </select>
+
+                <select id="sortSelect" class="toolbar-control" aria-label="Сортування">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price_asc">Ціна: від дешевих до дорогих</option>
+                    <option value="price_desc">Ціна: від дорогих до дешевих</option>
+                    <option value="title_asc">Назва: А → Я</option>
+                    <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+                </select>
+
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+            </section>
+
+            <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
 
             <h2>Популярні товари</h2>
 
@@ -76,6 +99,7 @@
             </div>
             
             <div class="products-grid" id="products-grid"></div>
+            <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
         </section>
     </main>
 
