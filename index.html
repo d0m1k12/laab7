@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TechShop - Головна</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="stylesheet" href="style.css">
 
     <script>
@@ -36,16 +39,17 @@
         <div class="header-actions" style="display: flex; gap: 20px; align-items: center;">
             
             <button id="themeToggleBtn" class="btn btn-theme" aria-label="Перемкнути тему">
-                <span class="theme-icon">🌙</span>
+                <i data-lucide="moon" class="ui-icon"></i>
                 <span class="theme-text">Темна тема</span>
             </button>
 
             <div class="favorites-zone" id="favoritesZone">
-                <p>Перетягніть сюди товари в Улюблене</p>
+                <p class="empty-fav"><i data-lucide="heart" class="ui-icon"></i> Перетягніть сюди товари в Улюблене</p>
             </div>
 
             <div class="user-actions btn-cart" style="cursor: pointer;">
-                <p id="cart">Кошик: <span id="num">0</span> товарів | ціна <span id="total">0</span> $</p>
+                <i data-lucide="shopping-cart" class="ui-icon"></i>
+                <span>Кошик: <span id="num">0</span> товарів | ціна <span id="total">0</span> $</span>
             </div>
         </div>
 
@@ -62,6 +66,41 @@
         </aside>
 
         <section class="products-content">
+
+            <section class="promo-section" data-aos="fade-down">
+                <div class="section-header">
+                    <h2>Хіти продажів та акції</h2>
+                </div>
+
+                <div class="swiper promo-swiper" id="promoSwiper">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide promo-card">
+                            <span class="promo-badge">-15%</span>
+                            <h3>Ноутбуки для навчання та розробки</h3>
+                            <p>Швидкі SSD, автономність до 12 годин та гарантія 24 місяці.</p>
+                        </div>
+                        <div class="swiper-slide promo-card">
+                            <span class="promo-badge">ХІТ</span>
+                            <h3>Бездротові навушники ANC</h3>
+                            <p>Активне шумозаглушення та до 40 годин музики без підзарядки.</p>
+                        </div>
+                        <div class="swiper-slide promo-card">
+                            <span class="promo-badge">NEW</span>
+                            <h3>Механічні клавіатури</h3>
+                            <p>Гаряча заміна перемикачів (Hot-Swap) та RGB-підсвічування.</p>
+                        </div>
+                        <div class="swiper-slide promo-card">
+                            <span class="promo-badge">0%</span>
+                            <h3>Оплата частинами без переплат</h3>
+                            <p>Оформлюйте замовлення онлайн за кілька кліків у "TechShop".</p>
+                        </div>
+                    </div>
+
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-prev" aria-label="Попередній слайд"></div>
+                    <div class="swiper-button-next" aria-label="Наступний слайд"></div>
+                </div>
+            </section>
 
             <section class="catalog-toolbar" aria-label="Фільтри каталогу">
                 <input
@@ -85,8 +124,14 @@
                     <option value="rating_desc">Рейтинг: найкращі спочатку</option>
                 </select>
 
-                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
-                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+                    <i data-lucide="trash-2" class="ui-icon"></i>
+                    <span>Скинути</span>
+                </button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">
+                    <i data-lucide="link" class="ui-icon"></i>
+                    <span>Поділитися</span>
+                </button>
             </section>
 
             <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
@@ -125,7 +170,9 @@
         <div class="modal-window">
             <div class="modal-header">
                 <h2>Ваш Кошик</h2>
-                <button class="close-btn" id="closeCartBtn">&times;</button>
+                <button class="close-btn" id="closeCartBtn" aria-label="Закрити">
+                    <i data-lucide="x" class="ui-icon"></i>
+                </button>
             </div>
 
             <div class="cart-items" id="cartItemsContainer">
@@ -184,7 +231,8 @@
                     </div>
 
                     <button type="submit" id="btnPlaceOrder" style="width: 100%; padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px;">
-                        Підтвердити замовлення
+                        <i data-lucide="check-circle" class="ui-icon"></i>
+                        <span>Підтвердити замовлення</span>
                     </button>
                 </form>
 
@@ -196,7 +244,12 @@
         </div>
     </div>
 
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="./assets/js/orderService.js"></script>
+<script src="./assets/js/uiPlugins.js"></script>
 <script src="./assets/js/main.js"></script>
 </body>
 </html>

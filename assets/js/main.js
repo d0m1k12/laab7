@@ -267,18 +267,24 @@ function renderProducts(products) {
   if (!container) return;
   if (!products || products.length === 0) {
     container.innerHTML = '<p class="no-products">Товарів не знайдено</p>';
+    refreshScrollAnimations();
     return;
   }
 
-  container.innerHTML = products.map((product) => `
-      <div class="product-card" draggable="true" data-id="${product.id}">
+  container.innerHTML = products.map((product, index) => `
+      <div class="product-card" draggable="true" data-id="${product.id}" data-aos="fade-up" data-aos-delay="${(index % 6) * 50}">
           <img src="${product.image}" alt="${product.title}" class="product-img" draggable="false">
           <h3 class="product-title">${product.title}</h3>
-          <p class="product-desc">${product.description}</p>
-          <span class="product-price">$${product.price}</span>
-          <button class="btn-buy" data-id="${product.id}">Купити</button>
+          <p class="product-desc">${product.description}</p> <span class="product-price">$${product.price}</span>
+          <button class="btn-buy" data-id="${product.id}">
+              <i data-lucide="shopping-bag" class="ui-icon"></i>
+              <span>Купити</span>
+          </button>
       </div>
   `).join("");
+
+  refreshIcons();
+  refreshScrollAnimations();
 }
 
 async function initShop() { 
@@ -375,26 +381,30 @@ window.addEventListener('popstate', (event) => {
 
 if (shareLinkBtn) {
   shareLinkBtn.addEventListener('click', async () => {
-    const originalText = shareLinkBtn.textContent;
+    const originalHTML = shareLinkBtn.innerHTML;
 
     try {
       await navigator.clipboard.writeText(window.location.href);
-      shareLinkBtn.textContent = '✅ Скопійовано';
+      shareLinkBtn.innerHTML = '<i data-lucide="check" class="ui-icon"></i><span>Скопійовано</span>';
+      refreshIcons();
+      showToast('Посилання на каталог скопійовано', 'info');
     } catch (error) {
       console.error('Не вдалося скопіювати посилання:', error);
       window.prompt('Скопіюйте посилання вручну:', window.location.href);
     }
 
     setTimeout(() => {
-      shareLinkBtn.textContent = originalText;
+      shareLinkBtn.innerHTML = originalHTML;
+      refreshIcons();
     }, 2000);
   });
 }
 
 if (container) {
   container.addEventListener("click", function (event) {
-    if (event.target.classList.contains("btn-buy")) {
-      const productId = parseInt(event.target.dataset.id);
+    const buyBtn = event.target.closest('.btn-buy');
+    if (buyBtn) {
+      const productId = parseInt(buyBtn.dataset.id);
       const selectedProduct = globalStoreProducts.find(p => p.id === productId);
       if (selectedProduct) {
         addToCart(selectedProduct);
@@ -421,7 +431,8 @@ function renderFavoritesZone() {
   if (!favoritesZone) return;
 
   if (favoriteProductIds.length === 0) {
-    favoritesZone.innerHTML = '<p class="empty-fav">Перетягніть сюди товари в Улюблене</p>';
+    favoritesZone.innerHTML = '<p class="empty-fav"><i data-lucide="heart" class="ui-icon"></i> Перетягніть сюди товари в Улюблене</p>';
+    refreshIcons();
     return;
   }
 
@@ -433,11 +444,15 @@ function renderFavoritesZone() {
       ${favoriteItems.map(item => `
         <span class="fav-chip" style="background: var(--bg-primary); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 20px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
           ${item.title.substring(0, 18)}...
-          <button class="btn-remove-fav" data-id="${item.id}" style="border:none; background:none; cursor:pointer; color:red;">×</button>
+          <button class="btn-remove-fav" data-id="${item.id}" style="border:none; background:none; cursor:pointer; color:red; display:inline-flex; align-items:center;">
+            <i data-lucide="x" class="ui-icon"></i>
+          </button>
         </span>
       `).join('')}
     </div>
   `;
+
+  refreshIcons();
 }
 
 const favoritesZone = document.getElementById("favoritesZone");
@@ -460,12 +475,14 @@ if (favoritesZone) {
       favoriteProductIds.push(productId);
       saveFavoritesToStorage();
       renderFavoritesZone();
+      showToast('Товар додано в «Улюблене»', 'info');
     }
   });
 
   favoritesZone.addEventListener('click', (event) => {
-    if (event.target.classList.contains('btn-remove-fav')) {
-      const idToRemove = Number(event.target.dataset.id);
+    const removeBtn = event.target.closest('.btn-remove-fav');
+    if (removeBtn) {
+      const idToRemove = Number(removeBtn.dataset.id);
       favoriteProductIds = favoriteProductIds.filter(id => id !== idToRemove);
       saveFavoritesToStorage();
       renderFavoritesZone();
@@ -506,6 +523,8 @@ function addToCart(product) {
 
   saveCartToStorage();
   updateUI();
+
+  const shortTitle = product.title.length > 28 ? `${product.title.slice(0, 28)}...` : product.title; showToast(`Додано в кошик: ${shortTitle}`, 'success');
 }
 
 function calculateTotal() {
@@ -527,36 +546,42 @@ function renderCartItems() {
   const html = cart.map(item => `
     <div class="cart-item">
       <div>
-        <h4>${item.title}</h4>
-        <p>$${item.price} x ${item.quantity} = <strong>$${(item.price * item.quantity).toFixed(2)}</strong></p>
+        <h4>${item.title}</h4> <p>$${item.price} x ${item.quantity} = <strong>$${(item.price * item.quantity).toFixed(2)}</strong></p>
       </div>
       <div class="cart-item-controls">
         <button class="btn-decrease" data-id="${item.id}">-</button>
         <span>${item.quantity}</span>
         <button class="btn-increase" data-id="${item.id}">+</button>
-        <button class="btn-remove" data-id="${item.id}">Видалити</button>
+        <button class="btn-remove" data-id="${item.id}">
+          <i data-lucide="trash-2" class="ui-icon"></i>
+          <span>Видалити</span>
+        </button>
       </div>
     </div>
   `).join("");
 
   cartItemsContainer.innerHTML = html;
   cartTotalSum.textContent = calculateTotal().toFixed(2);
+  refreshIcons();
 }
 
 const cartItemsContainer = document.getElementById("cartItemsContainer");
 if (cartItemsContainer) {
   cartItemsContainer.addEventListener("click", function (event) {
-    const id = parseInt(event.target.dataset.id);
+    const btn = event.target.closest('button[data-id]');
+    if (!btn) return;
+
+    const id = parseInt(btn.dataset.id);
     if (!id) return;
 
     const product = cart.find(p => p.id === id);
     if (!product) return;
 
-    if (event.target.classList.contains("btn-increase")) {
+    if (btn.classList.contains("btn-increase")) {
       cart = updateCartQuantityImmutable(cart, id, 1);
-    } else if (event.target.classList.contains("btn-decrease")) {
+    } else if (btn.classList.contains("btn-decrease")) {
       cart = updateCartQuantityImmutable(cart, id, -1);
-    } else if (event.target.classList.contains("btn-remove")) {
+    } else if (btn.classList.contains("btn-remove")) {
       cart = cart.filter(p => p.id !== id);
     }
 
@@ -584,6 +609,9 @@ function updateUI() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initPromoSlider();
+  initScrollAnimations();
+  refreshIcons();
   updateUI();
 });
 
@@ -693,18 +721,19 @@ if (orderForm) {
       const result = orderService.parseServerResponse(mockServerResponse);
 
       if (result.success) {
-        alert(result.confirmationMessage);
+        showToast(result.confirmationMessage, 'success');
         cart = [];
         saveCartToStorage();
         updateUI();
         sessionStorage.removeItem(DRAFT_ORDER_KEY);
         orderForm.reset();
+        refreshIcons();
       } else {
-        alert(result.error);
+        showToast(result.error, 'error');
       }
     } catch (error) {
       console.error('Помилка підготовки замовлення:', error.message);
-      alert(error.message);
+      showToast(error.message, 'error');
     }
   });
 }
@@ -740,17 +769,14 @@ function validateCheckoutForm(name, phone, email) {
 const themeToggleBtn = document.getElementById('themeToggleBtn');
 
 function applyTheme(themeName) {
-  const themeIcon = themeToggleBtn?.querySelector('.theme-icon');
-  const themeText = themeToggleBtn?.querySelector('.theme-text');
+  const isDark = themeName === 'dark';
+  document.body.classList.toggle('dark-theme', isDark);
 
-  if (themeName === 'dark') {
-    document.body.classList.add('dark-theme');
-    if (themeIcon) themeIcon.textContent = '☀️';
-    if (themeText) themeText.textContent = 'Світла тема';
-  } else {
-    document.body.classList.remove('dark-theme');
-    if (themeIcon) themeIcon.textContent = '🌙';
-    if (themeText) themeText.textContent = 'Темна тема';
+  if (themeToggleBtn) {
+    themeToggleBtn.innerHTML = isDark
+      ? '<i data-lucide="sun" class="ui-icon"></i><span class="theme-text">Світла тема</span>'
+      : '<i data-lucide="moon" class="ui-icon"></i><span class="theme-text">Темна тема</span>';
+    refreshIcons();
   }
 }
 
